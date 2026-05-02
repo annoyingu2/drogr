@@ -1,0 +1,65 @@
+DRØGR is a fully serverless, ephemeral peer-to-peer encrypted messenger for Android. It requires no accounts, no phone numbers, no email addresses, and no backend servers to operate.
+
+Every session is born from a single shared secret exchanged offline between two people. When the session ends, it vanishes — there is no history, no cloud sync, and no way to recover a conversation after it is gone.
+
+CRYPTOGRAPHY STACK
+
+- Argon2id key derivation (64 MiB memory, 3 iterations, parallelism 2) — native Rust implementation via FFI
+- Signal Protocol Double Ratchet (X25519 + HKDF-SHA256 + AES-256-GCM) for forward secrecy
+- Oblivious HTTP (RFC 9458) signaling — the relay cannot correlate sender with receiver
+- 500–3000 ms randomised anti-timing jitter on all outbound traffic
+
+CONNECTION MODEL (GHOST PROTOCOL)
+
+DRØGR uses a two-phase Staggered ICE strategy to protect IP addresses during connection setup:
+
+Phase 1 — TURN relay only. Neither peer's IP is exposed to the other. All discovery traffic routes through ephemeral TURN credentials delivered via OHTTP.
+
+Phase 2 — Seamless swap to direct P2P after mutual authentication via the Double Ratchet handshake. A 64-chunk replay buffer ensures zero message loss during the transition.
+
+EPHEMERALITY
+
+All message content, session keys, and ratchet state live exclusively in volatile RAM. There is no SQLite database, no SharedPreferences, and no file I/O for message storage. The app auto-wipes all cryptographic material after 5 minutes of backgrounding. A device seized after session teardown yields zero recoverable bytes.
+
+TRAFFIC ANALYSIS RESISTANCE
+
+A decoy traffic engine emits encrypted dummy packets on randomised intervals to make active sessions indistinguishable from idle background traffic. Constant-length MQTT padding (4 KB MTU-consistent) prevents size-based message fingerprinting.
+
+ANDROID HARDENING
+
+- FLAG_SECURE: screenshots, screen recorders, and the app switcher thumbnail are all blocked
+- Biometric authentication with a duress PIN that triggers silent wipe
+- Triple-tap emergency nuke gesture (wipes all session state in under 1 second)
+- Screen blur overlay on app backgrounding
+- Foreground service with persistent notification to prevent OS kill
+
+INFRASTRUCTURE
+
+DRØGR uses only public, free, anonymous infrastructure:
+
+- Public MQTT brokers (EMQX, HiveMQ) for SDP signalling and relay fallback
+- Google/Cloudflare STUN servers for ICE candidate discovery
+- No proprietary backend. No API keys. Nothing to subpoena.
+
+WHAT DRØGR DOES NOT DO
+
+- No user accounts or registration
+- No contact lists or social graph
+- No message history or local persistence
+- No read receipts or typing indicators
+- No cloud backup
+- No push notification metadata
+
+REPRODUCIBLE BUILDS
+
+DRØGR supports reproducible APK builds. Instructions for independently verifying the released APK against the source code are included in REPRODUCIBLE_BUILD.md.
+
+PERMISSIONS
+
+- INTERNET — required for WebRTC data channels and MQTT signalling
+- FOREGROUND_SERVICE — required to maintain the P2P connection while backgrounded
+- USE_BIOMETRIC / USE_FINGERPRINT — required for biometric lock screen
+- VIBRATE — optional haptic feedback
+
+Source code: https://codeberg.org/drogr-dev/drogr
+License: GNU General Public License v3.0

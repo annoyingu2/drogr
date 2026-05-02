@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DRØGR — Network Security Configuration
+
+  Globally forbids cleartext (HTTP) traffic at the OS level.
+  Even if a library accidentally attempts an HTTP connection,
+  Android will kill it before any bytes leave the device.
+  
+  TLS certificates are validated against the platform's default
+  trusted CA store. No custom CAs are permitted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

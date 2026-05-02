@@ -1,0 +1,65 @@
+name: drogr
+description: >
+  A serverless-feel P2P encrypted chat app with E2EE WebRTC Data Channels,
+  OHTTP signaling, Double Ratchet (Signal Protocol), Staggered ICE,
+  and ephemeral RAM-only message storage.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # WebRTC Data Channel transport
+  flutter_webrtc: ^1.3.0
+
+  # X25519 / AES-256-GCM / HKDF-SHA256
+  cryptography: ^2.9.0
+
+  # Argon2id KDF (hashLength: 64)
+  hashlib: ^2.3.0
+
+  # Secure key-pair caching (optional – session-only usage)
+  flutter_secure_storage: ^10.0.0
+
+  # HTTP for OHTTP relay POST/GET
+  http: ^1.6.0
+
+  # Rust FFI (dart:ffi direct bindings, no codegen)
+  ffi: ^2.2.0
+
+  # JSON codec for TURN credential response
+  meta: ^1.17.0
+
+  # Network transport change detection (ICE restart)
+  connectivity_plus: ^7.0.0
+
+  # MQTT client for anonymous signaling & relay (public brokers, no auth)
+  mqtt_client: ^10.6.0
+
+  # Local app directory for encrypted message store
+  path_provider: ^2.1.0
+
+  # File picker for media/document attachments
+  file_picker: ^10.0.0
+
+  # Biometric authentication (fingerprint/face) for app lock
+  local_auth: ^3.0.0
+
+  # Accelerometer for panic gestures (flip-to-lock, shake-to-nuke)
+  sensors_plus: ^7.0.0
+
+  # Typed data buffers (used by MQTT client for Uint8Buffer)
+  typed_data: ^1.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,32 @@
+[package]
+name = "drogr_crypto"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+# OHTTP (RFC 9458) encapsulation
+ohttp = "0.5"
+
+# Argon2id key derivation (constant-time, SIMD-optimized)
+argon2 = { version = "0.5", features = ["std"] }
+
+# X25519 Diffie-Hellman
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+
+# AES-256-GCM authenticated encryption
+aes-gcm = "0.10"
+
+# Constant-time comparison
+subtle = "2.5"
+
+# Random number generation
+rand = "0.8"
+
+# FFI bridge
+flutter_rust_bridge = "=2.0.0"
+
+# Error handling
+anyhow = "1.0"

@@ -1,0 +1,226 @@
+name: DROGR Reproducible Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+env:
+  FLUTTER_VERSION: '3.22.0'
+  RUST_VERSION: '1.75.0'
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Static Analysis & Tests
+  # ─────────────────────────────────────────────────────────────────────────
+  analyze:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run analyzer
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Final Guard audit
+        run: dart run tool/final_guard_audit.dart
+
+      - name: Run tests
+        run: flutter test --coverage
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Build Rust OHTTP Bridge
+  # ─────────────────────────────────────────────────────────────────────────
+  rust-bridge:
+    name: Build Rust FFI (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - target: aarch64-linux-android
+            os: ubuntu-latest
+          - target: armv7-linux-androideabi
+            os: ubuntu-latest
+          - target: x86_64-linux-android
+            os: ubuntu-latest
+          - target: aarch64-apple-ios
+            os: macos-14
+          - target: aarch64-apple-ios-sim
+            os: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: ${{ matrix.target }}
+
+      - name: Install Android NDK (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y google-android-ndk-installer
+        continue-on-error: true
+
+      - name: Build Rust library
+        working-directory: rust
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Upload Rust artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-${{ matrix.target }}
+          path: rust/target/${{ matrix.target }}/release/*.so
+          if-no-files-found: warn
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Android Release APK
+  # ─────────────────────────────────────────────────────────────────────────
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    needs: [analyze, rust-bridge]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Download Rust artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rust-*
+          merge-multiple: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK (split per ABI)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Compute checksums
+        run: |
+          cd build/app/outputs/flutter-apk
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: |
+            build/app/outputs/flutter-apk/*-release.apk
+            build/app/outputs/flutter-apk/SHA256SUMS.txt
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # iOS Release IPA
+  # ─────────────────────────────────────────────────────────────────────────
+  build-ios:
+    name: Build iOS IPA
+    runs-on: macos-14
+    needs: [analyze, rust-bridge]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Download Rust artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rust-*
+          merge-multiple: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release IPA (ad-hoc)
+        run: flutter build ipa --release --export-method ad-hoc --no-codesign
+        continue-on-error: true
+        # iOS signing requires provisioning profiles — CI builds may skip
+        # code signing for reproducibility verification (binary diff only).
+
+      - name: Compute checksums
+        run: |
+          if [ -f build/ios/ipa/drogr.ipa ]; then
+            cd build/ios/ipa
+            shasum -a 256 drogr.ipa > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          fi
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: |
+            build/ios/ipa/*.ipa
+            build/ios/ipa/SHA256SUMS.txt
+          if-no-files-found: warn
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # GitHub Release (on tag push only)
+  # ─────────────────────────────────────────────────────────────────────────
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-android, build-ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          prerelease: true
+          name: "DRØGR ${{ github.ref_name }} — Private Alpha"
+          body: |
+            ## DRØGR ${{ github.ref_name }}
+
+            **Private Alpha Release** — For trusted testers only.
+
+            ### Verification
+            1. Download the APK/IPA for your platform.
+            2. Compare the SHA-256 checksum against `SHA256SUMS.txt`.
+            3. Optionally, build from source using `REPRODUCIBLE_BUILD.md`.
+
+            ### Security Notes
+            - All traffic is E2EE (X25519 + AES-256-GCM + Double Ratchet)
+            - Zero persistent storage — RAM only
+            - Signaling via OHTTP (RFC 9458) — zero metadata
+            - See `MANIFESTO.md` for the full security model
+          files: |
+            release-artifacts/**/*.apk
+            release-artifacts/**/*.ipa
+            release-artifacts/**/SHA256SUMS.txt

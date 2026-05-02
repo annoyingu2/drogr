@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 6-11 (API 23-30) full backup content rules.
+  Even though allowBackup="false" is set, this provides defense-in-depth:
+  if a ROM or enterprise profile overrides allowBackup, these rules still
+  exclude all sensitive DRØGR data.
+-->
+<full-backup-content>
+    <exclude domain="root" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>

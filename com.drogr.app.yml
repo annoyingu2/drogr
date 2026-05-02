@@ -1,0 +1,62 @@
+Categories:
+  - Internet
+  - Security
+
+License: GPL-3.0-only
+
+WebSite: https://codeberg.org/drogr-dev/drogr
+SourceCode: https://codeberg.org/drogr-dev/drogr
+IssueTracker: https://codeberg.org/drogr-dev/drogr/issues
+
+AutoName: DRØGR
+Summary: Ephemeral serverless P2P messenger with Ghost Protocol.
+
+Description: |-
+  DRØGR is a fully serverless, ephemeral peer-to-peer encrypted messenger.
+  It requires no accounts, no phone numbers, no email addresses, and no
+  backend servers.
+
+  Every session is derived from a single shared secret exchanged offline.
+  When the session ends it vanishes — no history, no cloud sync, no recovery.
+
+  Cryptography: Argon2id KDF (64 MiB, native Rust FFI), Double Ratchet
+  (X25519 + HKDF-SHA256 + AES-256-GCM), Oblivious HTTP (RFC 9458) signaling.
+
+  Ghost Protocol: Staggered ICE with TURN-relay-only initial connection to
+  prevent IP exposure during discovery, seamless swap to direct P2P after
+  mutual authentication, decoy traffic engine, and constant-length MQTT
+  padding to resist traffic analysis.
+
+  All messages and keys live exclusively in volatile RAM. The app auto-wipes
+  all cryptographic material after 5 minutes of backgrounding. FLAG_SECURE
+  blocks screenshots and app-switcher thumbnails. Biometric lock with duress
+  PIN and triple-tap emergency nuke gesture are included.
+
+  No user accounts. No contact lists. No message history. No read receipts.
+  No typing indicators. No cloud backup. No push notification metadata.
+
+RepoType: git
+Repo: https://codeberg.org/drogr-dev/drogr
+
+Builds:
+  - versionName: '1.0.0'
+    versionCode: 1
+    commit: v1.0.0
+    subdir: drogr
+    sudo:
+      - apt-get update
+      - apt-get install -y curl build-essential
+      - curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain 1.93.1
+      - source "$HOME/.cargo/env"
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+    prebuild:
+      - cd rust && cargo build --release --target aarch64-linux-android
+    output: build/app/outputs/flutter-apk/app-release.apk
+    build:
+      - flutter build apk --release --obfuscate --split-debug-info=build/debug-info
+    ndk: 27.0.12077973
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags v(.*)
+CurrentVersion: '1.0.0'
+CurrentVersionCode: 1
