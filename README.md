@@ -134,12 +134,12 @@ If DRØGR has been useful to you, consider a donation:
 
 **Monero (XMR):**
 ```
-[47Qb7EEUvzPdfVigar9nSv8Vb2pQKbTyNRXHjeYpXnqPbNK34Bq7hMR8Q6fYX9voG52nSYZWfVMQghsPb7mQmhYpMAdXGhF]
+47Qb7EEUvzPdfVigar9nSv8Vb2pQKbTyNRXHjeYpXnqPbNK34Bq7hMR8Q6fYX9voG52nSYZWfVMQghsPb7mQmhYpMAdXGhF
 ```
 
 **Bitcoin (BTC):**
 ```
-[bc1q44ah3uexxy7a2j9c90fjjhcxwl60rcknh4v26f]
+bc1q44ah3uexxy7a2j9c90fjjhcxwl60rcknh4v26f
 ```
 
 ---
