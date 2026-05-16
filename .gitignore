@@ -38,6 +38,10 @@ flutter_export_environment.sh
 .pub-cache/
 .pub/
 /build/
+
+# Shipped release artifacts (APK + checksum) are tracked
+!/releases/
+!/releases/**
 /coverage/
 
 # Symbolication related

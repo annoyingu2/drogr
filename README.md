@@ -82,7 +82,7 @@ Peer A                    Public MQTT Broker              Peer B
 
 The easiest way to get DRØGR is to install the signed release APK directly. No Play Store, no account, no telemetry.
 
-**[⬇ Download DRØGR v1.0.0 for Android](https://codeberg.org/drogr-dev/drogr/releases/download/v1.0.0/drogr-v1.0.0.apk)**
+**[⬇ Download DRØGR v1.0.0 for Android](https://codeberg.org/drogr-dev/drogr/raw/branch/main/releases/drogr-v1.0.0.apk)** &nbsp;·&nbsp; [SHA-256](releases/drogr-v1.0.0.apk.sha256)
 
 ### Install steps
 
@@ -93,17 +93,23 @@ The easiest way to get DRØGR is to install the signed release APK directly. No 
 
 ### Verify the download (recommended)
 
-Every release publishes a SHA-256 checksum. Verify before installing so you know the APK has not been tampered with in transit:
+The APK is shipped together with its SHA-256 checksum at [`releases/drogr-v1.0.0.apk.sha256`](releases/drogr-v1.0.0.apk.sha256). Verify before installing so you know the APK has not been tampered with in transit:
 
 ```bash
 # On Linux / macOS / WSL / Termux
-sha256sum drogr-v1.0.0.apk
+sha256sum -c drogr-v1.0.0.apk.sha256
 
 # On Windows PowerShell
 Get-FileHash drogr-v1.0.0.apk -Algorithm SHA256
 ```
 
-Compare the output against `SHA256SUMS.txt` on the [release page](https://codeberg.org/drogr-dev/drogr/releases/tag/v1.0.0). If the hashes match, the APK is authentic.
+The expected hash is:
+
+```
+95f51251819e599a6c42d10282415d824303921f8ae9d81f0ce111cd1670b7df
+```
+
+If the computed hash matches, the APK is authentic.
 
 > If you do not trust the published binary, you can rebuild it yourself and confirm it is byte-identical — see [REPRODUCIBLE_BUILD.md](REPRODUCIBLE_BUILD.md).
 
