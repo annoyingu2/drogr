@@ -83,7 +83,7 @@ Peer A                    Public MQTT Broker              Peer B
 ```bash
 # Clone
 git clone https://codeberg.org/drogr-dev/drogr.git
-cd drogr/drogr
+cd drogr
 
 # Install Flutter dependencies
 flutter pub get
