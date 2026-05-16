@@ -61,5 +61,5 @@ PERMISSIONS
 - USE_BIOMETRIC / USE_FINGERPRINT — required for biometric lock screen
 - VIBRATE — optional haptic feedback
 
-Source code: https://codeberg.org/drogr-dev/drogr
+Source code: https://codeberg.org/drogrdev/drogr
 License: GNU General Public License v3.0

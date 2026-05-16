@@ -29,7 +29,7 @@ All versions are also pinned in `.github/workflows/build.yml`, which is the cano
 Before you build, verify you have the exact source the release was built from.
 
 ```bash
-git clone https://codeberg.org/drogr-dev/drogr.git
+git clone https://codeberg.org/drogrdev/drogr.git
 cd drogr
 git checkout v1.0.0
 git verify-tag v1.0.0          # optional: verify the signed tag
@@ -97,7 +97,7 @@ The output must match `SHA256SUMS.txt` from the Codeberg release page.
 
 ```bash
 # Download the published checksum file and compare
-curl -LO https://codeberg.org/drogr-dev/drogr/releases/download/v1.0.0/SHA256SUMS.txt
+curl -LO https://codeberg.org/drogrdev/drogr/releases/download/v1.0.0/SHA256SUMS.txt
 sha256sum --check SHA256SUMS.txt
 ```
 
@@ -125,7 +125,7 @@ The authoritative reference build is produced by GitHub-style Actions in [.githu
 
 ## 8. Reporting a Mismatch
 
-If your locally-built APK does **not** match the published SHA-256, this is a serious finding. Please open an issue at https://codeberg.org/drogr-dev/drogr/issues with:
+If your locally-built APK does **not** match the published SHA-256, this is a serious finding. Please open an issue at https://codeberg.org/drogrdev/drogr/issues with:
 
 - Your host OS and version
 - Output of `flutter doctor -v` and `rustc --version`

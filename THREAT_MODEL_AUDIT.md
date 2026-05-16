@@ -76,7 +76,7 @@ DRØGR does **not** defend against:
 | Memory zeroing | `SecureBytes` + `WeakReference` finalizer | Reviewed; no external audit |
 | Reproducible build | Verified against CI artifact | See [REPRODUCIBLE_BUILD.md](REPRODUCIBLE_BUILD.md) |
 
-**Independent cryptographic review is actively solicited.** Please open issues at https://codeberg.org/drogr-dev/drogr/issues or contact the maintainers directly via the address in `pubspec.yaml`.
+**Independent cryptographic review is actively solicited.** Please open issues at https://codeberg.org/drogrdev/drogr/issues or contact the maintainers directly via the address in `pubspec.yaml`.
 
 ---
 

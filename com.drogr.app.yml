@@ -4,9 +4,9 @@ Categories:
 
 License: GPL-3.0-only
 
-WebSite: https://codeberg.org/drogr-dev/drogr
-SourceCode: https://codeberg.org/drogr-dev/drogr
-IssueTracker: https://codeberg.org/drogr-dev/drogr/issues
+WebSite: https://codeberg.org/drogrdev/drogr
+SourceCode: https://codeberg.org/drogrdev/drogr
+IssueTracker: https://codeberg.org/drogrdev/drogr/issues
 
 AutoName: DRØGR
 Summary: Ephemeral serverless P2P messenger with Ghost Protocol.
@@ -36,7 +36,7 @@ Description: |-
   No typing indicators. No cloud backup. No push notification metadata.
 
 RepoType: git
-Repo: https://codeberg.org/drogr-dev/drogr
+Repo: https://codeberg.org/drogrdev/drogr
 
 Builds:
   - versionName: '1.0.0'
