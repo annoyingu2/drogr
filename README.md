@@ -78,6 +78,37 @@ Peer A                    Public MQTT Broker              Peer B
 
 ---
 
+## Download (Android APK)
+
+The easiest way to get DRØGR is to install the signed release APK directly. No Play Store, no account, no telemetry.
+
+**[⬇ Download DRØGR v1.0.0 for Android](https://codeberg.org/drogr-dev/drogr/releases/download/v1.0.0/drogr-v1.0.0.apk)**
+
+### Install steps
+
+1. On your Android device, open the link above and download the APK.
+2. When prompted, allow installation from your browser (Settings → Apps → Browser → *Install unknown apps*).
+3. Open the downloaded file and tap **Install**.
+4. Launch DRØGR. No sign-up. No account. You're done.
+
+### Verify the download (recommended)
+
+Every release publishes a SHA-256 checksum. Verify before installing so you know the APK has not been tampered with in transit:
+
+```bash
+# On Linux / macOS / WSL / Termux
+sha256sum drogr-v1.0.0.apk
+
+# On Windows PowerShell
+Get-FileHash drogr-v1.0.0.apk -Algorithm SHA256
+```
+
+Compare the output against `SHA256SUMS.txt` on the [release page](https://codeberg.org/drogr-dev/drogr/releases/tag/v1.0.0). If the hashes match, the APK is authentic.
+
+> If you do not trust the published binary, you can rebuild it yourself and confirm it is byte-identical — see [REPRODUCIBLE_BUILD.md](REPRODUCIBLE_BUILD.md).
+
+---
+
 ## Build from Source
 
 ```bash
